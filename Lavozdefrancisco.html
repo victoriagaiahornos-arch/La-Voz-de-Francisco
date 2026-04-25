@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La voz de Francisco</title>
+    <style>
+        /* ============================================
+           CONFIGURACIÓN - ADMINISTRADOR
+           Aquí reemplaza las imágenes (líneas 245-261)
+           ============================================ */
+        
+        :root {
+            --celeste-principal: #7EC8E3;
+            --celeste-claro: #B8E0EC;
+            --celeste-oscuro: #5BA3C0;
+            --blanco-suave: #FAFCFD;
+            --gris-claro: #E8F1F5;
+            --texto-oscuro: #2C3E50;
+            --texto-medio: #5D6D7E;
+            --sombra-soft: rgba(126, 200, 227, 0.2);
+            --sombra-fuerte: rgba(126, 200, 227, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(180deg, var(--blanco-suave) 0%, var(--celeste-claro) 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            color: var(--texto-oscuro);
+        }
+
+        /* ============================================
+           CONTENEDOR PRINCIPAL - Estilo Instagram
+           ============================================ */
+        .app-container {
+            width: 100%;
+            max-width: 400px;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 8px 32px var(--sombra-soft);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* ============================================
+           HEADER
+           ============================================ */
+        .header {
+            background: linear-gradient(135deg, var(--celeste-claro) 0%, var(--celeste-principal) 100%);
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: -20px;
+            left: 0;
+            right: 0;
+            height: 20px;
+            background: linear-gradient(180deg, transparent, rgba(126, 200, 227, 0.1));
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 1.6rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-icon {
+            font-size: 2rem;
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        /* ============================================
+           ÁREA DE VISUALIZACIÓN DE IMAGEN
+           ============================================ */
+        .image-area {
+            position: relative;
+            width: 100%;
+            /* Proporción que se adapta al contenido */
+            min-height: 300px;
+            max-height: 60vh;
+            background: linear-gradient(135deg, var(--gris-claro) 0%, var(--celeste-claro) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .image-frame {
+            position: relative;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .image-wrapper {
+            position: relative;
+            max-width: 100%;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px var(--sombra-fuerte);
+            /* Animación de entrada */
+            opacity: 0;
+            transform: scale(0.95);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .image-wrapper.show {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .image-wrapper img {
+            display: block;
+            max-width: 100%;
+            max-height: 50vh;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+        }
+
+        /* ============================================
+           FONDO DIFUMINADO (Blur)
+           ============================================ */
+        .blur-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-size: cover;
+            background-position: center;
+            filter: blur(30px);
+            opacity: 0;
+            transform: scale(1.2);
+            transition: opacity 0.8s ease;
+        }
+
+        .blur-background.active {
+            opacity: 0.4;
+        }
+
+        /* ============================================
+           PLACEHOLDER / ESTADO INICIAL
+           ============================================ */
+        .placeholder {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--texto-medio);
+        }
+
+        .placeholder-icon {
+            font-size: 4rem;
+            margin-bottom: 16px;
+            display: block;
+            opacity: 0.6;
+        }
+
+        .placeholder p {
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        /* ============================================
+           PANEL DE BOTONES
+           ============================================ */
+        .controls {
+            padding: 24px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: white;
+        }
+
+        .btn {
+            padding: 16px 24px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-family: inherit;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* Botón Principal - Celeste */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--celeste-principal) 0%, var(--celeste-oscuro) 100%);
+            color: white;
+            box-shadow: 0 4px 15px var(--sombra-fuerte);
+        }
+
+        .btn-primary:not(:disabled):hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px var(--sombra-fuerte);
+        }
+
+        .btn-primary:not(:disabled):active {
+            transform: translateY(0);
+        }
+
+        /* Botones Secundarios */
+        .btn-secondary {
+            background: white;
+            color: var(--texto-medio);
+            border: 2px solid var(--celeste-claro);
+        }
+
+        .btn-secondary:not(:disabled):hover {
+            background: var(--gris-claro);
+            border-color: var(--celeste-principal);
+        }
+
+        /* ============================================
+           ANIMACIONES
+           ============================================ */
+        
+        /* Efecto ruleta/spin */
+        @keyframes spinIn {
+            0% {
+                opacity: 0;
+                transform: rotate(-10deg) scale(0.8);
+                filter: blur(10px);
+            }
+            50% {
+                opacity: 0.7;
+                transform: rotate(5deg) scale(1.05);
+                filter: blur(2px);
+            }
+            100% {
+                opacity: 1;
+                transform: rotate(0deg) scale(1);
+                filter: blur(0);
+            }
+        }
+
+        .image-wrapper.spin {
+            animation: spinIn 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Efecto pulse en el botón */
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 4px 15px var(--sombra-fuerte); }
+            50% { box-shadow: 0 4px 25px var(--sombra-fuerte), 0 0 0 8px rgba(126, 200, 227, 0.1); }
+        }
+
+        .btn-primary:not(:disabled) {
+            animation: pulse 2s infinite;
+        }
+
+        /* ============================================
+           INDICADOR DE ESTADO
+           ============================================ */
+        .status {
+            text-align: center;
+            padding: 12px;
+            color: var(--texto-medio);
+            font-size: 0.85rem;
+            background: var(--gris-claro);
+            margin: 0 20px 20px;
+            border-radius: 20px;
+        }
+
+        /* ============================================
+           RESPONSIVE
+           ============================================ */
+        @media (max-width: 480px) {
+            .app-container {
+                border-radius: 0;
+                max-width: 100%;
+                min-height: 100vh;
+            }
+            
+            body {
+                padding: 0;
+            }
+            
+            .header {
+                padding: 16px;
+            }
+            
+            .header h1 {
+                font-size: 1.4rem;
+            }
+            
+            .controls {
+                padding: 20px 16px;
+            }
+            
+            .btn {
+                padding: 14px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Header -->
+        <div class="header">
+            <span class="header-icon">🎤</span>
+            <h1>La voz de Francisco</h1>
+        </div>
+
+        <!-- Área de Imagen -->
+        <div class="image-area">
+            <!-- Fondo difuminado -->
+            <div class="blur-background" id="blurBg"></div>
+            
+            <!-- Frame con la imagen -->
+            <div class="image-frame">
+                <div class="image-wrapper" id="imageWrapper">
+                    <img id="displayImage" src="" alt="Frase de Francisco">
+                </div>
+            </div>
+            
+            <!-- Placeholder inicial -->
+            <div class="placeholder" id="placeholder">
+                <span class="placeholder-icon">✨</span>
+                <p>Presiona el botón para<br>obtener una frase</p>
+            </div>
+        </div>
+
+        <!-- Panel de Controles -->
+        <div class="controls">
+            <button class="btn btn-primary" id="randomBtn">
+                <span>🎲</span> Obtener frase
+            </button>
+            
+            <button class="btn btn-secondary" id="downloadBtn" disabled>
+                <span>📥</span> Descargar imagen
+            </button>
+            
+            <button class="btn btn-secondary" id="shareBtn" disabled>
+                <span>📤</span> Compartir
+            </button>
+        </div>
+
+        <!-- Estado -->
+        <div class="status" id="status">
+            Listo para usar
+        </div>
+    </div>
+
+    <script>
+        /* =====================================================
+           ADMINISTRADOR: CONFIGURACIÓN DE IMÁGENES
+           Reemplaza las URLs de abajo con tus 17 imágenes
+           Formatos aceptados: JPG, PNG, WebP
+           ===================================================== */
+        
+        const IMAGENES = [
+            // ============ REEMPLAZA ESTAS URLs =============
+            // imagen 1
+            'https://drive.google.com/file/d/1yyTGAIpadR7qfcAduTdJTGtjDvW19E46/view?usp=sharing',
+            // imagen 2
+            'https://drive.google.com/file/d/13DXi0jT3xZlsD7TXHFVh7NAuOKvy_I7o/view?usp=sharing',
+            // imagen 3
+            'https://drive.google.com/file/d/1TEGdPECI-ScTQ6cPw4rVv7AnRhY5t7et/view?usp=sharing',
+            // imagen 4
+            'https://drive.google.com/file/d/1nDWIadPLUm01cma2rAbax-dzHMl_ZE8t/view?usp=sharing',
+            // imagen 5
+            'https://drive.google.com/file/d/1Z4Os9AU_-BqnaSSP6bHCAw1dK_HlgDsb/view?usp=sharing',
+            // imagen 6
+            'https://drive.google.com/file/d/1fUxmS6IbdUvDS-y_KqYNIFL_kSm-vIeu/view?usp=sharing',
+            // imagen 7
+            'https://drive.google.com/file/d/1wrn8moX7e83_3m4YZkLW3tcOdj4psN0S/view?usp=sharing',
+            // imagen 8
+            'https://drive.google.com/file/d/1YnfAbKpH_hLfAgtaBHbLIxlnqdWLAjhh/view?usp=sharing',
+            // imagen 9
+            'https://drive.google.com/file/d/14jZ6RZcvQ8rvg0095CVAbag3tJLxVaPf/view?usp=sharing',
+            // imagen 10
+            'https://drive.google.com/file/d/1pAANA4rvlLJg63iMo3LxRAe-oEb74NWB/view?usp=sharing',
+            // imagen 11
+            'https://drive.google.com/file/d/1sW2oyedkX0niqfztWcwLoAHqvjUwpY7M/view?usp=sharing',
+            // imagen 12
+            'https://drive.google.com/file/d/1Xbpx9Y3AEVhT3CsUHLJbB0y6r8jB-9eJ/view?usp=sharing',
+            // imagen 13
+            'https://drive.google.com/file/d/1Dm0kMX8R-bYjdMSEQzzjbkFA3BUBgJTM/view?usp=sharing',
+            // imagen 14
+            'https://drive.google.com/file/d/1k_Usq6JxZlP73uXwfo_MyTV99Ht3PWOs/view?usp=sharing',
+            // imagen 15
+            'https://drive.google.com/file/d/1z4YvGG21HScSCn8KkvCzZrrLZC9LGNAB/view?usp=sharing',
+            // imagen 16
+            'https://drive.google.com/file/d/1eLuzGcmD7qa_FQG5fMFmXCUFYBWH-BUn/view?usp=sharing',
+            // imagen 17
+            'https://drive.google.com/file/d/1j54okH6OeE51QCLyRVoatQA6k0BVTdwS/view?usp=sharing'
+            // ================================================
+        ];
+
+        // Variables
+        let currentIndex = -1;
+
+        // Elementos DOM
+        const displayImage = document.getElementById('displayImage');
+        const imageWrapper = document.getElementById('imageWrapper');
+        const blurBg = document.getElementById('blurBg');
+        const placeholder = document.getElementById('placeholder');
+        const randomBtn = document.getElementById('randomBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const shareBtn = document.getElementById('shareBtn');
+        const status = document.getElementById('status');
+
+        // Función: Obtener imagen aleatoria
+        randomBtn.addEventListener('click', function() {
+            // Seleccionar índice diferente al anterior
+            let newIndex;
+            do {
+                newIndex = Math.floor(Math.random() * IMAGENES.length);
+            } while (newIndex === currentIndex && IMAGENES.length > 1);
+            
+            currentIndex = newIndex;
+
+            // Ocultar imagen actual
+            imageWrapper.classList.remove('show', 'spin');
+            
+            // Mostrar estado de carga
+            status.textContent = 'Seleccionando...';
+            
+            setTimeout(() => {
+                // Establecer nueva imagen
+                displayImage.src = IMAGENES[currentIndex];
+                blurBg.style.backgroundImage = `url(${IMAGENES[currentIndex]})`;
+                
+                // Ocultar placeholder
+                placeholder.style.display = 'none';
+                
+                // Animación de entrada
+                imageWrapper.classList.add('spin');
+                
+                setTimeout(() => {
+                    imageWrapper.classList.add('show');
+                    blurBg.classList.add('active');
+                    
+                    // Habilitar botones
+                    downloadBtn.disabled = false;
+                    shareBtn.disabled = false;
+                    
+                    status.textContent = `Imagen ${currentIndex + 1} de ${IMAGENES.length}`;
+                }, 300);
+                
+            }, 200);
+        });
+
+        // Función: Descargar imagen
+        downloadBtn.addEventListener('click', function() {
+            if (currentIndex === -1) return;
+            
+            const link = document.createElement('a');
+            link.href = IMAGENES[currentIndex];
+            link.download = `frase-francisco-${currentIndex + 1}.jpg`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            status.textContent = 'Imagen descargada ✓';
+        });
+
+        // Función: Compartir imagen
+        shareBtn.addEventListener('click', async function() {
+            if (currentIndex === -1) return;
+            
+            try {
+                // Intentar compartir usando Web Share API
+                if (navigator.share) {
+                    const response = await fetch(IMAGENES[currentIndex]);
+                    const blob = await response.blob();
+                    const file = new File([blob], `frase-francisco-${currentIndex + 1}.jpg`, { type: blob.type });
+                    
+                    await navigator.share({
+                        title: 'La voz de Francisco',
+                        text: 'Mira esta frase de Francisco',
+                        files: [file]
+                    });
+                } else {
+                    // Si no funciona, copiar URL al portapapeles
+                    await navigator.clipboard.writeText(IMAGENES[currentIndex]);
+                    status.textContent = 'URL copiada al portapapeles ✓';
+                }
+            } catch (err) {
+                // Compartir como enlace simple
+                status.textContent = 'Compartiendo...';
+                const shareUrl = encodeURIComponent(IMAGENES[currentIndex]);
+                window.open(`https://wa.me/?text=Mira esta frase: ${shareUrl}`, '_blank');
+            }
+        });
+    </script>
+</body>
+</html>
